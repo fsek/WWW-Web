@@ -51,10 +51,15 @@ export function useCafeLeaderboardStart() {
 	});
 }
 
-function buildLeaderboard(shifts: CafeShiftRead[]): CafeLeaderboardEntry[] {
+function buildLeaderboard(
+	shifts: CafeShiftRead[],
+	now: Date,
+): CafeLeaderboardEntry[] {
 	const counts = new Map<number, { name: string; shifts: number }>();
 	for (const shift of shifts) {
 		if (!shift.user) continue;
+		// The backend may return shifts that started but haven't ended yet
+		if (new Date(shift.ends_at) > now) continue;
 		const entry = counts.get(shift.user.id) ?? {
 			name: `${shift.user.first_name} ${shift.user.last_name}`,
 			shifts: 0,
@@ -87,18 +92,19 @@ export function useCafeLeaderboard() {
 		queryKey: ["cafeLeaderboardShifts", start?.toISOString()],
 		enabled: !!start,
 		queryFn: async ({ signal }) => {
+			const now = new Date();
 			const { data } = await Cafe.viewShiftsBetweenDates({
-				body: { start_date: start as Date, end_date: new Date() },
+				body: { start_date: start as Date, end_date: now },
 				signal,
 				throwOnError: true,
 			});
-			return data;
+			return buildLeaderboard(data, now);
 		},
 	});
 
 	return {
 		start,
-		entries: shiftsQuery.data ? buildLeaderboard(shiftsQuery.data) : [],
+		entries: shiftsQuery.data ?? [],
 		isLoading: startQuery.isLoading || (!!start && shiftsQuery.isLoading),
 		error: startQuery.error ?? shiftsQuery.error,
 	};

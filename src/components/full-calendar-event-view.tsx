@@ -39,6 +39,7 @@ interface EventViewProps {
 	editDescription: boolean;
 	handleOpenDetails?: ((event?: CalendarEvent) => void) | null;
 	handleConfirm?: ((event?: CalendarEvent) => void) | null;
+	canConfirmEvent?: (event: CalendarEvent) => boolean;
 	disableEdit: boolean;
 	enableAllDay?: boolean;
 	enableTrueEventProperties?: boolean;
@@ -68,6 +69,7 @@ export function EventView({
 	editDescription,
 	handleOpenDetails,
 	handleConfirm,
+	canConfirmEvent,
 	disableEdit,
 	enableAllDay = true,
 	enableTrueEventProperties = false,
@@ -309,19 +311,21 @@ export function EventView({
 									{t("details")}
 								</Button>
 							)}
-							{handleConfirm != null && event?.confirmed === false && (
-								<Button
-									variant="outline"
-									className="border-yellow-500 text-yellow-700 bg-yellow-50"
-									onClick={() => {
-										handleConfirm(event);
-										setEventViewOpen(false);
-									}}
-								>
-									<Check />
-									{t("admin:room_bookings.confirm")}
-								</Button>
-							)}
+							{handleConfirm != null &&
+								event?.confirmed === false &&
+								(canConfirmEvent?.(event) ?? true) && (
+									<Button
+										variant="outline"
+										className="border-yellow-500 text-yellow-700 bg-yellow-50"
+										onClick={() => {
+											handleConfirm(event);
+											setEventViewOpen(false);
+										}}
+									>
+										<Check />
+										{t("admin:room_bookings.confirm")}
+									</Button>
+								)}
 							{showManageSignupsButton && event?.id && (
 								<Button
 									variant="outline"

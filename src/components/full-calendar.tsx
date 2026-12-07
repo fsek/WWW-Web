@@ -51,6 +51,8 @@ interface CalendarProps {
 	handleOpenDetails?: ((event?: CalendarEvent) => void) | null;
 	// If set, shows a confirm button in the event popup for unconfirmed events
 	handleConfirm?: ((event?: CalendarEvent) => void) | null;
+	// Restricts which unconfirmed events get the confirm button (default: all)
+	canConfirmEvent?: (event: CalendarEvent) => boolean;
 	disableEdit?: boolean;
 	enableAllDay?: boolean;
 	enableTrueEventProperties?: boolean;
@@ -78,6 +80,7 @@ export default function Calendar({
 	editDescription,
 	handleOpenDetails,
 	handleConfirm,
+	canConfirmEvent,
 	disableEdit,
 	enableAllDay = true,
 	enableTrueEventProperties = false,
@@ -635,6 +638,7 @@ export default function Calendar({
 				editDescription={editDescription ?? false}
 				handleOpenDetails={handleOpenDetails}
 				handleConfirm={handleConfirm}
+				canConfirmEvent={canConfirmEvent}
 				disableEdit={disableEdit ?? false}
 				enableAllDay={enableAllDay}
 				enableTrueEventProperties={enableTrueEventProperties}

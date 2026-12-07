@@ -34,7 +34,7 @@ import { LoadingErrorCard } from "@/components/LoadingErrorCard";
 import { SelectFromOptions } from "@/widgets/SelectFromOptions";
 import type { RoomEnum } from "@/api";
 import { ActionEnum, TargetEnum } from "@/api";
-import { usePermissions } from "@/lib/auth";
+import { usePermissionsState } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
@@ -67,6 +67,9 @@ const baseColumns = [
 	}),
 ];
 
+// Confirming bookings is (for now) hardcoded to the cafe in the backend
+const CONFIRMABLE_ROOM = "Hilbert Cafe" satisfies `${RoomEnum}`;
+
 export default function RoomBookings() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
@@ -74,19 +77,24 @@ export default function RoomBookings() {
 	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 
-	const permissions = usePermissions();
+	const { permissions, isPending: permissionsPending } = usePermissionsState();
 	const canManageBookings = permissions.hasRequiredPermissions([
 		[ActionEnum.MANAGE, TargetEnum.ROOM_BOOKINGS],
 	]);
-	// Confirming bookings is (for now) hardcoded to the cafe in the backend
 	const canConfirm = permissions.hasRequiredPermissions([
 		[ActionEnum.MANAGE, TargetEnum.CAFE],
 	]);
 
+	// null until the user picks a room. Then the default depends on permissions,
+	// which load async, so it can't be decided in the initial state.
+	const [roomChoice, setSelectedRoom] = useState<RoomEnum | "All" | null>(null);
 	// Cafe people without room booking permissions mostly care about the cafe
-	const [selectedRoom, setSelectedRoom] = useState<RoomEnum | "All">(
-		canConfirm && !canManageBookings ? "Hilbert Cafe" : "All",
-	);
+	const selectedRoom: RoomEnum | "All" =
+		roomChoice ?? (canConfirm && !canManageBookings ? CONFIRMABLE_ROOM : "All");
+	const needsConfirmation = (booking: { room?: string; confirmed?: boolean }) =>
+		booking.confirmed === false && booking.room === CONFIRMABLE_ROOM;
+	const isConfirmable = (booking: { room: string; confirmed?: boolean }) =>
+		canConfirm && needsConfirmation(booking);
 	const [showOnlyUnconfirmed, setShowOnlyUnconfirmed] = useState(false);
 
 	// Tab state from query string, default to "calendar"
@@ -112,14 +120,14 @@ export default function RoomBookings() {
 	const allRoomBookingsQuery = useQuery({
 		...getAllRoomBookingsOptions(),
 		refetchOnWindowFocus: false,
-		enabled: selectedRoom === "All",
+		enabled: !permissionsPending && selectedRoom === "All",
 	});
 	const roomBookingsByRoomQuery = useQuery({
 		...getBookingsByRoomOptions({
 			query: { room: selectedRoom as `${RoomEnum}` },
 		}),
 		refetchOnWindowFocus: false,
-		enabled: selectedRoom !== "All",
+		enabled: !permissionsPending && selectedRoom !== "All",
 	});
 
 	const data =
@@ -141,10 +149,12 @@ export default function RoomBookings() {
 
 	const invalidateBookings = () => {
 		queryClient.invalidateQueries({ queryKey: getAllRoomBookingsQueryKey() });
+		// Partial key match: invalidates the by-room query for every room,
+		// since an edit can move a booking between rooms
 		queryClient.invalidateQueries({
-			queryKey: getBookingsByRoomQueryKey({
-				query: { room: selectedRoom as `${RoomEnum}` },
-			}),
+			queryKey: [
+				{ _id: getBookingsByRoomQueryKey({ query: { room: "LC" } })[0]._id },
+			],
 		});
 	};
 
@@ -168,7 +178,7 @@ export default function RoomBookings() {
 			header: t("admin:room_bookings.confirmed"),
 			cell: (info) => {
 				if (info.getValue()) return t("admin:yes");
-				if (!canConfirm) return t("admin:no");
+				if (!isConfirmable(info.row.original)) return t("admin:no");
 				return (
 					<Button
 						variant="outline"
@@ -217,7 +227,7 @@ export default function RoomBookings() {
 	const addBooking = useMutation({
 		...createRoomBookingMutation(),
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: getAllRoomBookingsQueryKey() });
+			invalidateBookings();
 		},
 		throwOnError: false,
 	});
@@ -225,7 +235,7 @@ export default function RoomBookings() {
 	const deleteBooking = useMutation({
 		...removeRoomBookingMutation(),
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: getAllRoomBookingsQueryKey() });
+			invalidateBookings();
 		},
 		throwOnError: false,
 	});
@@ -233,7 +243,7 @@ export default function RoomBookings() {
 	const editBooking = useMutation({
 		...updateRoomBookingMutation(),
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: getAllRoomBookingsQueryKey() });
+			invalidateBookings();
 		},
 		throwOnError: false,
 	});
@@ -245,7 +255,7 @@ export default function RoomBookings() {
 	// Keep the currently viewed date while this page is mounted
 	const [calendarDate, setCalendarDate] = useState<Date | undefined>(undefined);
 
-	if (isFetching) {
+	if (isFetching || permissionsPending) {
 		return <LoadingErrorCard />;
 	}
 
@@ -279,7 +289,7 @@ export default function RoomBookings() {
 			description_en: booking.description,
 			confirmed: booking.confirmed,
 			// Yellow for bookings that still need to be confirmed
-			backgroundColor: booking.confirmed ? undefined : "#e6e600",
+			backgroundColor: needsConfirmation(booking) ? "#e6e600" : undefined,
 		})) ?? [];
 
 	// Handler for when calendar date range changes
@@ -425,6 +435,12 @@ export default function RoomBookings() {
 												});
 											}
 										: null
+								}
+								canConfirmEvent={(event) =>
+									needsConfirmation({
+										room: event.room as string | undefined,
+										confirmed: event.confirmed as boolean | undefined,
+									})
 								}
 								disableEdit={!canManageBookings}
 								enableAllDay={false}
