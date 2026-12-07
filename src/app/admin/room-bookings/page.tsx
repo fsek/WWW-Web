@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import RoomBookingForm from "./RoomBookingForm";
 import RoomBookingEditForm from "./RoomBookingEditForm";
 import {
 	createRoomBookingMutation,
 	removeRoomBookingMutation,
 	updateRoomBookingMutation,
+	confirmRoomBookingMutation,
 	getAllRoomBookingsOptions,
 	getAllRoomBookingsQueryKey,
 	getBookingsByRoomOptions,
+	getBookingsByRoomQueryKey,
 	getRoomBookingsBetweenTimesMutation,
 } from "@/api/@tanstack/react-query.gen";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -31,11 +33,16 @@ import Calendar from "@/components/full-calendar";
 import { LoadingErrorCard } from "@/components/LoadingErrorCard";
 import { SelectFromOptions } from "@/widgets/SelectFromOptions";
 import type { RoomEnum } from "@/api";
+import { ActionEnum, TargetEnum } from "@/api";
+import { usePermissionsState } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { Check } from "lucide-react";
 import { toast } from "sonner";
+import getErrorMessage from "@/help_functions/getErrorMessage";
 
 // Column setup
 const columnHelper = createColumnHelper<RoomBookingRead>();
-const columns = [
+const baseColumns = [
 	// This might not be the best way to do this, see the car booking page for alternative
 	columnHelper.accessor("room", {
 		header: "Rum",
@@ -60,6 +67,9 @@ const columns = [
 	}),
 ];
 
+// Confirming bookings is (for now) hardcoded to the cafe in the backend
+const CONFIRMABLE_ROOM = "Hilbert Cafe" satisfies `${RoomEnum}`;
+
 export default function RoomBookings() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
@@ -67,7 +77,25 @@ export default function RoomBookings() {
 	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 
-	const [selectedRoom, setSelectedRoom] = useState<RoomEnum | "All">("All");
+	const { permissions, isPending: permissionsPending } = usePermissionsState();
+	const canManageBookings = permissions.hasRequiredPermissions([
+		[ActionEnum.MANAGE, TargetEnum.ROOM_BOOKINGS],
+	]);
+	const canConfirm = permissions.hasRequiredPermissions([
+		[ActionEnum.MANAGE, TargetEnum.CAFE],
+	]);
+
+	// null until the user picks a room. Then the default depends on permissions,
+	// which load async, so it can't be decided in the initial state.
+	const [roomChoice, setSelectedRoom] = useState<RoomEnum | "All" | null>(null);
+	// Cafe people without room booking permissions mostly care about the cafe
+	const selectedRoom: RoomEnum | "All" =
+		roomChoice ?? (canConfirm && !canManageBookings ? CONFIRMABLE_ROOM : "All");
+	const needsConfirmation = (booking: { room?: string; confirmed?: boolean }) =>
+		booking.confirmed === false && booking.room === CONFIRMABLE_ROOM;
+	const isConfirmable = (booking: { room: string; confirmed?: boolean }) =>
+		canConfirm && needsConfirmation(booking);
+	const [showOnlyUnconfirmed, setShowOnlyUnconfirmed] = useState(false);
 
 	// Tab state from query string, default to "calendar"
 	const initialTab = searchParams.get("tab") || "calendar";
@@ -92,14 +120,14 @@ export default function RoomBookings() {
 	const allRoomBookingsQuery = useQuery({
 		...getAllRoomBookingsOptions(),
 		refetchOnWindowFocus: false,
-		enabled: selectedRoom === "All",
+		enabled: !permissionsPending && selectedRoom === "All",
 	});
 	const roomBookingsByRoomQuery = useQuery({
 		...getBookingsByRoomOptions({
 			query: { room: selectedRoom as `${RoomEnum}` },
 		}),
 		refetchOnWindowFocus: false,
-		enabled: selectedRoom !== "All",
+		enabled: !permissionsPending && selectedRoom !== "All",
 	});
 
 	const data =
@@ -119,9 +147,73 @@ export default function RoomBookings() {
 	const [selectedRoomBooking, setSelectedRoomBooking] =
 		useState<RoomBookingRead | null>(null);
 
-	const table = useCreateTable({ data: data ?? [], columns });
+	const invalidateBookings = () => {
+		queryClient.invalidateQueries({ queryKey: getAllRoomBookingsQueryKey() });
+		// Partial key match: invalidates the by-room query for every room,
+		// since an edit can move a booking between rooms
+		queryClient.invalidateQueries({
+			queryKey: [
+				{ _id: getBookingsByRoomQueryKey({ query: { room: "LC" } })[0]._id },
+			],
+		});
+	};
+
+	const confirmBooking = useMutation({
+		...confirmRoomBookingMutation(),
+		onSuccess: () => {
+			invalidateBookings();
+			toast.success(t("admin:room_bookings.success_confirm"));
+		},
+		onError: (err) => {
+			toast.error(
+				`${t("admin:room_bookings.error_confirm")}: ${getErrorMessage(err, t)}`,
+			);
+		},
+		throwOnError: false,
+	});
+
+	const columns = [
+		...baseColumns,
+		columnHelper.accessor("confirmed", {
+			header: t("admin:room_bookings.confirmed"),
+			cell: (info) => {
+				if (info.getValue()) return t("admin:yes");
+				if (!isConfirmable(info.row.original)) return t("admin:no");
+				return (
+					<Button
+						variant="outline"
+						size="sm"
+						className="border-yellow-500 text-yellow-700 bg-yellow-50"
+						disabled={confirmBooking.isPending}
+						onClick={(e) => {
+							// Don't open the edit dialog
+							e.stopPropagation();
+							confirmBooking.mutate({
+								path: { booking_id: info.row.original.id },
+							});
+						}}
+					>
+						<Check />
+						{t("admin:room_bookings.confirm")}
+					</Button>
+				);
+			},
+		}),
+	];
+
+	const tableData = useMemo(() => {
+		if (!data) return [];
+		if (showOnlyUnconfirmed) {
+			return (data as RoomBookingRead[]).filter((b) => !b.confirmed);
+		}
+		return data as RoomBookingRead[];
+	}, [data, showOnlyUnconfirmed]);
+
+	const table = useCreateTable({ data: tableData, columns });
 
 	function handleRowClick(row: Row<RoomBookingRead>) {
+		// Only room booking managers are allowed to edit bookings
+		if (!canManageBookings) return;
 		setSelectedRoomBooking(row.original);
 		setOpenEditDialog(true);
 	}
@@ -135,7 +227,7 @@ export default function RoomBookings() {
 	const addBooking = useMutation({
 		...createRoomBookingMutation(),
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: getAllRoomBookingsQueryKey() });
+			invalidateBookings();
 		},
 		throwOnError: false,
 	});
@@ -143,7 +235,7 @@ export default function RoomBookings() {
 	const deleteBooking = useMutation({
 		...removeRoomBookingMutation(),
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: getAllRoomBookingsQueryKey() });
+			invalidateBookings();
 		},
 		throwOnError: false,
 	});
@@ -151,7 +243,7 @@ export default function RoomBookings() {
 	const editBooking = useMutation({
 		...updateRoomBookingMutation(),
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: getAllRoomBookingsQueryKey() });
+			invalidateBookings();
 		},
 		throwOnError: false,
 	});
@@ -163,7 +255,7 @@ export default function RoomBookings() {
 	// Keep the currently viewed date while this page is mounted
 	const [calendarDate, setCalendarDate] = useState<Date | undefined>(undefined);
 
-	if (isFetching) {
+	if (isFetching || permissionsPending) {
 		return <LoadingErrorCard />;
 	}
 
@@ -177,6 +269,7 @@ export default function RoomBookings() {
 		council_id: number;
 		council_name_sv: string;
 		council_name_en: string;
+		confirmed: boolean;
 	}
 
 	// Map fetched bookings to calendar events
@@ -194,6 +287,9 @@ export default function RoomBookings() {
 			end: booking.end_time,
 			description_sv: booking.description,
 			description_en: booking.description,
+			confirmed: booking.confirmed,
+			// Yellow for bookings that still need to be confirmed
+			backgroundColor: needsConfirmation(booking) ? "#e6e600" : undefined,
 		})) ?? [];
 
 	// Handler for when calendar date range changes
@@ -330,7 +426,23 @@ export default function RoomBookings() {
 										router.push(`/room-bookings/details?id=${event.id}`);
 									}
 								}}
-								disableEdit={false}
+								handleConfirm={
+									canConfirm
+										? (event) => {
+												if (!event?.id) return;
+												confirmBooking.mutate({
+													path: { booking_id: Number(event.id) },
+												});
+											}
+										: null
+								}
+								canConfirmEvent={(event) =>
+									needsConfirmation({
+										room: event.room as string | undefined,
+										confirmed: event.confirmed as boolean | undefined,
+									})
+								}
+								disableEdit={!canManageBookings}
 								enableAllDay={false}
 								enableRoomBookingProperties={true}
 								defaultRoom={selectedRoom === "All" ? undefined : selectedRoom}
@@ -352,9 +464,19 @@ export default function RoomBookings() {
 									{t("admin:room_bookings.list_description")}
 								</p>
 							</div>
-							<RoomBookingForm
-								defaultRoom={selectedRoom === "All" ? "LC" : selectedRoom}
-							/>
+							{canManageBookings && (
+								<RoomBookingForm
+									defaultRoom={selectedRoom === "All" ? "LC" : selectedRoom}
+								/>
+							)}
+							<Button
+								variant="outline"
+								onClick={() => setShowOnlyUnconfirmed((v) => !v)}
+							>
+								{showOnlyUnconfirmed
+									? t("admin:room_bookings.show_all_bookings")
+									: t("admin:room_bookings.show_only_unconfirmed")}
+							</Button>
 							<Separator />
 							<AdminTable table={table} onRowClick={handleRowClick} />
 							<RoomBookingEditForm
