@@ -156,6 +156,11 @@
 				"self": "Sångbok",
 				"desc": "Bläddra bland sångerna som sjungs på sektionens evenemang.",
 				"href": "/songs"
+			},
+			"games": {
+				"self": "Spel",
+				"desc": "Spela våra otroliga spel, allt från Moose Game till enclose.moose.",
+				"href": "/games"
 			}
 		},
 		"companies": {

@@ -156,6 +156,11 @@
 				"self": "Songs",
 				"desc": "Browse the songs heard and sung at the guild's events.",
 				"href": "/songs"
+			},
+			"games": {
+				"self": "Games",
+				"desc": "Play our amazing games, everything from Moose Game to enclose.moose.",
+				"href": "/games"
 			}
 		},
 		"companies": {

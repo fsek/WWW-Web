@@ -338,6 +338,8 @@ export function NavBarMenu({
 		NavSection
 	>;
 
+	console.log(navbarData);
+
 	const sections = Object.entries(navbarData).filter(
 		([, value]) =>
 			typeof value === "object" && value !== null && !Array.isArray(value),

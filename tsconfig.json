@@ -34,7 +34,8 @@
 		"./next-env.d.ts",
 		"./src",
 		".next/types/**/*.ts",
-		".next/dev/types/**/*.ts"
+		".next/dev/types/**/*.ts",
+		"flutter-games"
 	],
 	"exclude": ["./node_modules"]
 }
