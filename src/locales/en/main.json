@@ -211,6 +211,7 @@
 		},
 		"booking": "Bookings",
 		"documents": "Documents",
+		"treasurer-forms": "Treasurer forms",
 		"account-settings": "Account Settings",
 		"logout": "Log out",
 		"logoutError": "Logout failed. Please try again later.",

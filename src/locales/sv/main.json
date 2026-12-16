@@ -211,6 +211,7 @@
 		},
 		"booking": "Bokningar",
 		"documents": "Dokument",
+		"treasurer-forms": "Kassörsblanketter",
 		"account-settings": "Kontoinställningar",
 		"logout": "Logga ut",
 		"logoutError": "Utloggning misslyckades. Försök igen senare.",

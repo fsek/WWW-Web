@@ -22,6 +22,7 @@ const i18nNamespaces = [
 	"notfound",
 	"contact",
 	"cafe",
+	"treasurer-forms",
 ] satisfies Namespace[];
 
 export default async function RootLayout({
