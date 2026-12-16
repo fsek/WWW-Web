@@ -8,6 +8,15 @@ const LanguageSwitcher = () => {
 	const handleLanguageChange = (lng: string) => {
 		if (language !== lng) {
 			i18n.changeLanguage(lng);
+
+			window.dispatchEvent(
+				// to notify flutter-games
+				new CustomEvent("languageChanged", {
+					detail: {
+						language: lng,
+					},
+				}),
+			);
 		}
 	};
 

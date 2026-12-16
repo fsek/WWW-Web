@@ -10,12 +10,27 @@ const DarkModeToggle: React.FC = () => {
 		setMounted(true);
 	}, []);
 
+	const handleThemeChange = (theme: string) => {
+		if (theme !== resolvedTheme) {
+			setTheme(theme);
+
+			window.dispatchEvent(
+				// to notify flutter-games
+				new CustomEvent("themeChanged", {
+					detail: { theme },
+				}),
+			);
+		}
+	};
+
 	// Prevent hydration mismatch of just this component
 	if (!mounted) return null;
 
 	return (
 		<button
-			onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+			onClick={() =>
+				handleThemeChange(resolvedTheme === "dark" ? "light" : "dark")
+			}
 			className="p-2 rounded-lg bg-primary-foreground hover:bg-gray-200 hover:dark:bg-zinc-800"
 			aria-label="Toggle dark mode"
 			type="button"
