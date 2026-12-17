@@ -172,6 +172,11 @@ export function NavBar() {
 													{t("navbar.account-settings")}
 												</Link>
 											</DropdownMenuItem>
+											<DropdownMenuItem asChild>
+												<Link href="/treasurer-forms">
+													{t("navbar.treasurer-forms")}
+												</Link>
+											</DropdownMenuItem>
 											{user.is_verified === false && (
 												<DropdownMenuItem asChild>
 													<Link href="/verify">{t("navbar.verify")}</Link>
@@ -247,6 +252,19 @@ export function NavBar() {
 																	className="w-full justify-start"
 																>
 																	{t("navbar.account-settings")}
+																</Button>
+															</Link>
+														</SheetClose>
+														<SheetClose asChild>
+															<Link
+																href="/treasurer-forms"
+																className="block w-full"
+															>
+																<Button
+																	variant="outline"
+																	className="w-full justify-start"
+																>
+																	{t("navbar.treasurer-forms")}
 																</Button>
 															</Link>
 														</SheetClose>

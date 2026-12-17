@@ -74,6 +74,7 @@
 		"i18next-http-backend": "^3.0.1",
 		"i18next-resources-to-backend": "^1.2.1",
 		"input-otp": "^1.4.2",
+		"jspdf": "^4.2.1",
 		"libphonenumber-js": "^1.12.10",
 		"localforage": "^1.10.0",
 		"lucide-react": "^0.485.0",
