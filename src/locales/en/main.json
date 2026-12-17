@@ -156,6 +156,11 @@
 				"self": "Songs",
 				"desc": "Browse the songs heard and sung at the guild's events.",
 				"href": "/songs"
+			},
+			"games": {
+				"self": "Games",
+				"desc": "Play our amazing selection of (two) games.",
+				"href": "/games"
 			}
 		},
 		"companies": {
@@ -510,5 +515,61 @@
 	},
 	"info_box": {
 		"title": "Details"
+	},
+	"games": {
+		"not_member": "The games are only available to members of the guild.",
+		"error_fetching_user": "Error fetching user",
+		"moose_game": {
+			"title": "Moose Game",
+			"score_label": "Highscore",
+			"touch_to_try_again": "Touch to try again",
+			"new_highscore": "New Highscore",
+			"mute": "Toggle music",
+			"highscores": "Highscores",
+			"highscore_title": "Highscore!",
+			"search": "Search",
+			"clear_search": "Clear search",
+			"no_items": "No items",
+			"nickname_title": "Enter a nickname (can be changed later)",
+			"nickname_placeholder": "Name",
+			"cancel": "Cancel",
+			"enter": "Enter"
+		},
+		"enclose_moose": {
+			"day": "Day",
+			"bonus": "Bonus",
+			"walls": "Walls",
+			"submit": "Submit",
+			"score": "Score",
+			"optimal": "Optimal",
+			"your_solution": "Your solution",
+			"your_best": "Your best",
+			"if_enclosed": "if in enclosure",
+			"previous_days": "Previous days",
+			"bonus_levels": "Bonus levels",
+			"how_to_play": "How to play",
+			"instruction": "The objective is to build an enclosure for the moose by placing walls (tapping) on the grid. The moose can not move over the water or diagonally. The more grass tiles in your enclosure, the higher your score. You only have a limited amount of walls so use them wisely",
+			"perfect": "PERFECT!!!",
+			"pretty_good": "Pretty good!",
+			"not_bad": "Not bad!",
+			"not_the_worst": "I've seen worse!",
+			"come_on": "Come on...",
+			"better_than": "You scored as good or better than",
+			"percent_of_players": "% of players",
+			"your_score": "Your score",
+			"submit_error_title": "A problem occurred with your submission",
+			"submit_error_text": "Please try again later\n\nThe reason was",
+			"optimal_score": "Optimal score",
+			"occurrences": "Occurrences",
+			"occurrence": "Occurrence",
+			"no_levels": "No levels yet. Check back in later.\n\nUntil then I will roam free!!! (:",
+			"error_levels": "There was an error getting the levels. Try again later.\n\nDo I even exist outside of these levels? );",
+			"choose_level": "Choose level",
+			"statistics": "Statistics",
+			"previous_level": "Previous level",
+			"next_level": "Next level",
+			"reset": "Reset",
+			"close": "Close"
+		}
 	}
 }

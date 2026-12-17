@@ -1,0 +1,34 @@
+@font-face {
+	font-family: "Schoolbell";
+	src: url("/games/fonts/Schoolbell-Regular.ttf") format("truetype");
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "NF-Pixels";
+	src: url("/games/fonts/NFPixels-Regular.ttf") format("truetype");
+	font-display: swap;
+}
+
+:root {
+	/* Primary colors of the original (Flutter) game themes */
+	--game-primary: #f57c00;
+	--game-app-bar: #f57c00;
+}
+
+.dark {
+	--game-primary: #eb7125;
+	--game-app-bar: #eb7125;
+}
+
+.font-schoolbell {
+	font-family: "Schoolbell", cursive;
+}
+
+.font-nf-pixels {
+	font-family: "NF-Pixels", monospace;
+}
+
+.pixelated {
+	image-rendering: pixelated;
+}
