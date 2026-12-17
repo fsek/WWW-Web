@@ -156,6 +156,11 @@
 				"self": "Sångbok",
 				"desc": "Bläddra bland sångerna som sjungs på sektionens evenemang.",
 				"href": "/songs"
+			},
+			"games": {
+				"self": "Spel",
+				"desc": "Spela spel från vår otroliga spelkollektion (två spel).",
+				"href": "/games"
 			}
 		},
 		"companies": {
@@ -510,5 +515,61 @@
 	},
 	"info_box": {
 		"title": "Detaljer"
+	},
+	"games": {
+		"not_member": "Spelen är bara tillgängliga för medlemmar i sektionen.",
+		"error_fetching_user": "Kunde inte hämta användaren",
+		"moose_game": {
+			"title": "Moose Game",
+			"score_label": "Highscore",
+			"touch_to_try_again": "Touch to try again",
+			"new_highscore": "New Highscore",
+			"mute": "Slå på/av musik",
+			"highscores": "Topplista",
+			"highscore_title": "Highscore!",
+			"search": "Sök",
+			"clear_search": "Rensa sökning",
+			"no_items": "Inga resultat",
+			"nickname_title": "Ange ett smeknamn (kan ändras senare)",
+			"nickname_placeholder": "Namn",
+			"cancel": "Avbryt",
+			"enter": "OK"
+		},
+		"enclose_moose": {
+			"day": "Dag",
+			"bonus": "Bonus",
+			"walls": "Murar",
+			"submit": "Skicka in",
+			"score": "Poäng",
+			"optimal": "Optimal",
+			"your_solution": "Din lösning",
+			"your_best": "Ditt bästa",
+			"if_enclosed": "om i hagen",
+			"previous_days": "Tidigare dagar",
+			"bonus_levels": "Bonusnivåer",
+			"how_to_play": "Hur man spelar",
+			"instruction": "Målet är att bygga en så stor hage som möjligt åt älgen genom att placera murar (klicka) i rutnätet. Älgen kan inte röra sig över vatten eller diagonalt. Ju mer gräs i din hage, desto högre din poäng. Du har ett begränsat antal murar så använd dem vist",
+			"perfect": "PERFEKT!!!",
+			"pretty_good": "Ganska bra!",
+			"not_bad": "Inte illa!",
+			"not_the_worst": "Jag har sett värre!",
+			"come_on": "Kom igen...",
+			"better_than": "Du fick lika bra eller bättre än",
+			"percent_of_players": "% av spelare",
+			"your_score": "Din poäng",
+			"submit_error_title": "Ett problem uppstod med att skicka in ditt svar",
+			"submit_error_text": "Försök igen senare\n\nAnledningen var",
+			"optimal_score": "Optimal poäng",
+			"occurrences": "Förekomster",
+			"occurrence": "Förekomst",
+			"no_levels": "Inga banor än. Kolla igen senare.\n\nFram till dess strövar jag fritt!!! (:",
+			"error_levels": "Något gick fel med att hämta banorna. Försök igen senare.\n\nExisterar jag ens utanför dessa banor? );",
+			"choose_level": "Välj bana",
+			"statistics": "Statistik",
+			"previous_level": "Föregående bana",
+			"next_level": "Nästa bana",
+			"reset": "Återställ",
+			"close": "Stäng"
+		}
 	}
 }
